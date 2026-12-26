@@ -178,11 +178,3 @@ GET/POST /api/webhook            → Verify Meta callback / receive WhatsApp eve
 
 MIT — build freely, sell openly.
 
-## Whatsapp details for app setup
-
-WHATSAPP CREDS FOR COACHFLOW
-
-Phone no. +1 (555) 648-1451
-Phone no. ID: 1497412210120826
-App ID: 4457865341097749
-Token: EAAQZAPXRABtEBTMbI9K04KMjoMhikKjeBFlsEs9iZCsymnB5PYeDYCSb0bVoOSNekOSq6ELuNWpmeBROlRasa5cVD7qZBQTsHZBYp55YbCK0kkUb5CDpZCOHo5rfJZAf0G8C1iA9r2MncBnn7nKMkEnOWyZCTiVIXsJTfxnDHIsfYZA1kLqSeSTrdarjZA5R9nUKQCIQtGr9P95dK2wQJHEdlOwdSZCCa6nIz7SGZABfANdQpVpRZBmAYYlrU2ZCl5k4qI6jgkh7EbUYelwCTGPkzA6XFCgZDZD
