@@ -1,0 +1,36 @@
+
+# API framework
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+
+# Database and migrations
+SQLAlchemy>=2.0.40,<2.1
+psycopg2-binary==2.9.12
+alembic==1.13.1
+
+# Validation and configuration
+pydantic==2.10.4
+pydantic-settings==2.2.1
+python-dotenv==1.0.1
+email-validator==2.1.1
+
+# Authentication and security
+python-jose[cryptography]==3.5.0
+passlib==1.7.4
+bcrypt==4.3.0
+
+# HTTP and API clients
+httpx==0.27.0
+openai==1.30.1
+
+# Payments
+razorpay==1.4.1
+
+# Background scheduling
+apscheduler==3.10.4
+
+# Form and file uploads
+python-multipart==0.0.20
+
+# Temporary compatibility for Razorpay 1.4.1
+setuptools==80.9.0

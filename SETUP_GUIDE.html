@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoachFlow — Backend Setup Guide</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #111;
+    --paper: #f8f7f3;
+    --card: #fff;
+    --accent: #e8450a;
+    --green: #1a6b3c;
+    --muted: #666;
+    --rule: #ddd;
+    --code-bg: #1e1e2e;
+    --code-fg: #cdd6f4;
+    --warn: #f59e0b;
+  }
+
+  body { font-family: system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.6; }
+
+  .header { background: var(--ink); color: white; padding: 48px 40px; }
+  .header h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; }
+  .header p { color: rgba(255,255,255,0.6); margin-top: 8px; font-size: 15px; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 40px 32px 80px; }
+
+  /* TOC */
+  .toc { background: var(--card); border: 1px solid var(--rule); padding: 24px 28px; margin-bottom: 40px; border-radius: 4px; }
+  .toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { padding: 3px 0; }
+  .toc a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* Section */
+  .section { margin: 48px 0; }
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+  .section-num { background: var(--accent); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .section-title { font-size: 20px; font-weight: 700; }
+  .section-subtitle { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+  .step { background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .step-header { padding: 14px 18px; display: flex; align-items: flex-start; gap: 14px; }
+  .step-num { background: var(--ink); color: white; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 3px; flex-shrink: 0; margin-top: 2px; font-family: monospace; }
+  .step-num.manual { background: var(--warn); color: var(--ink); }
+  .step-num.auto { background: var(--green); }
+  .step-content h4 { font-size: 15px; font-weight: 600; }
+  .step-content p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  /* Code */
+  pre, code { font-family: 'Courier New', monospace; }
+  pre { background: var(--code-bg); color: var(--code-fg); padding: 16px 20px; font-size: 13px; line-height: 1.6; overflow-x: auto; border-radius: 0 0 6px 6px; margin: 0; }
+  code { background: #eee; color: #c0392b; padding: 1px 5px; border-radius: 3px; font-size: 13px; }
+
+  /* Alert */
+  .alert { border-radius: 4px; padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+  .alert.warn { background: #fef3c7; border-left: 4px solid var(--warn); }
+  .alert.info { background: #dbeafe; border-left: 4px solid #3b82f6; }
+  .alert.ok   { background: #dcfce7; border-left: 4px solid var(--green); }
+  .alert strong { font-weight: 700; display: block; margin-bottom: 4px; }
+
+  /* Badge */
+  .badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; margin-left: 8px; }
+  .badge.manual { background: #fef3c7; color: #92400e; }
+  .badge.paid   { background: #fee2e2; color: #991b1b; }
+  .badge.free   { background: #dcfce7; color: #166534; }
+
+  /* Summary table */
+  .summary { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .summary th { text-align: left; padding: 10px 12px; background: var(--ink); color: white; font-size: 12px; letter-spacing: 0.05em; }
+  .summary td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .summary tr:nth-child(even) td { background: #f9f9f7; }
+
+  /* File tree */
+  .filetree { background: var(--code-bg); color: var(--code-fg); padding: 20px; border-radius: 6px; font-family: monospace; font-size: 13px; line-height: 1.8; }
+  .filetree .dir { color: #89b4fa; }
+  .filetree .file { color: #a6e3a1; }
+  .filetree .comment { color: #6c7086; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>CoachFlow — Backend Setup Guide</h1>
+  <p>All manual steps, third-party accounts, and environment variables needed to run the API.</p>
+</div>
+
+<div class="container">
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#file-structure">File Structure</a></li>
+      <li><a href="#accounts">Third-Party Accounts Required</a></li>
+      <li><a href="#openai">OpenAI Setup (GPT-4o-mini)</a></li>
+      <li><a href="#meta-whatsapp">Meta WhatsApp Cloud API Setup</a></li>
+      <li><a href="#razorpay">Razorpay Setup</a></li>
+      <li><a href="#database">PostgreSQL Setup</a></li>
+      <li><a href="#env">Environment Variables</a></li>
+      <li><a href="#run">Running Locally</a></li>
+      <li><a href="#deploy">Deploying to Production (Railway)</a></li>
+      <li><a href="#test">Testing the Webhook</a></li>
+    </ol>
+  </div>
+
+  <!-- FILE STRUCTURE -->
+  <div class="section" id="file-structure">
+    <div class="section-header">
+      <div class="section-num">0</div>
+      <div>
+        <div class="section-title">File Structure</div>
+        <div class="section-subtitle">What was generated and where every file lives</div>
+      </div>
+    </div>
+    <div class="filetree">
+<span class="dir">backend/</span>
+├── <span class="file">requirements.txt</span>          <span class="comment"># Python dependencies</span>
+├── <span class="file">.env.example</span>              <span class="comment"># Copy to .env and fill in</span>
+├── <span class="file">Dockerfile</span>                <span class="comment"># Container definition</span>
+├── <span class="file">alembic.ini</span>               <span class="comment"># DB migration config</span>
+├── <span class="dir">alembic/</span>
+│   ├── <span class="file">env.py</span>                <span class="comment"># Alembic environment</span>
+│   ├── <span class="file">script.py.mako</span>        <span class="comment"># Migration template</span>
+│   └── <span class="dir">versions/</span>             <span class="comment"># Auto-generated migrations go here</span>
+└── <span class="dir">app/</span>
+    ├── <span class="file">__init__.py</span>
+    ├── <span class="file">main.py</span>               <span class="comment"># FastAPI app + scheduler</span>
+    ├── <span class="file">config.py</span>             <span class="comment"># All env vars via pydantic-settings</span>
+    ├── <span class="file">database.py</span>           <span class="comment"># SQLAlchemy engine + session</span>
+    ├── <span class="file">models.py</span>             <span class="comment"># ORM models (Tenant, Lead, Message…)</span>
+    ├── <span class="file">schemas.py</span>            <span class="comment"># Pydantic request/response schemas</span>
+    ├── <span class="file">dependencies.py</span>       <span class="comment"># Auth + subscription guards</span>
+    ├── <span class="dir">routers/</span>
+    │   ├── <span class="file">auth.py</span>           <span class="comment"># /api/auth — register, login, me</span>
+    │   ├── <span class="file">webhook.py</span>        <span class="comment"># /api/webhook — Meta Cloud API events</span>
+    │   ├── <span class="file">setup.py</span>          <span class="comment"># /api/setup — config + WA connect</span>
+    │   ├── <span class="file">leads.py</span>          <span class="comment"># /api/leads — CRUD</span>
+    │   ├── <span class="file">billing.py</span>        <span class="comment"># /api/billing — Razorpay</span>
+    │   └── <span class="file">reports.py</span>        <span class="comment"># /api/reports — weekly stats</span>
+    ├── <span class="dir">services/</span>
+    │   ├── <span class="file">ai_service.py</span>     <span class="comment"># GPT-4o-mini reply + metadata extraction</span>
+    │   ├── <span class="file">whatsapp_service.py</span> <span class="comment"># Meta Cloud API messaging</span>
+    │   ├── <span class="file">followup_service.py</span> <span class="comment"># Schedule + dispatch follow-up jobs</span>
+    │   └── <span class="file">razorpay_service.py</span> <span class="comment"># Subscription creation + webhook verify</span>
+    └── <span class="dir">utils/</span>
+        └── <span class="file">security.py</span>       <span class="comment"># JWT + bcrypt helpers</span>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS SUMMARY -->
+  <div class="section" id="accounts">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div>
+        <div class="section-title">Third-Party Accounts Required</div>
+        <div class="section-subtitle">Everything you need before writing a single line of config</div>
+      </div>
+    </div>
+    <table class="summary">
+      <thead>
+        <tr><th>Service</th><th>Purpose</th><th>Cost</th><th>Sign-Up URL</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>OpenAI</strong></td>
+          <td>GPT-4o-mini for AI replies</td>
+          <td>~₹0.10/conversation (pay-as-go)</td>
+          <td>platform.openai.com</td>
+        </tr>
+        <tr>
+          <td><strong>Meta WhatsApp Cloud API</strong></td>
+          <td>Official WhatsApp Business Platform API</td>
+          <td>Meta per-message fees</td>
+          <td>developers.facebook.com</td>
+        </tr>
+        <tr>
+          <td><strong>Razorpay</strong></td>
+          <td>Recurring ₹1,000/month billing</td>
+          <td>2% per transaction</td>
+          <td>razorpay.com</td>
+        </tr>
+        <tr>
+          <td><strong>PostgreSQL host</strong></td>
+          <td>Database (dev: local / prod: Railway or Supabase)</td>
+          <td>Free tier → ₹500–2,000/mo</td>
+          <td>railway.app or supabase.com</td>
+        </tr>
+        <tr>
+          <td><strong>Railway (or Render)</strong></td>
+          <td>Host the FastAPI backend</td>
+          <td>~₹500/month for always-on</td>
+          <td>railway.app</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- OPENAI -->
+  <div class="section" id="openai">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div>
+        <div class="section-title">OpenAI Setup <span class="badge paid">Paid API</span></div>
+        <div class="section-subtitle">Get your API key for GPT-4o-mini</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Create an account at platform.openai.com</h4>
+            <p>Go to platform.openai.com → Sign Up → verify email.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Add billing and set a usage limit</h4>
+            <p>Settings → Billing → Add payment method. Set a monthly limit of $10 to start — at ~$0.00015/1K input tokens, GPT-4o-mini is very cheap. 100 conversations/day ≈ $0.50/month.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Create an API key</h4>
+            <p>Dashboard → API Keys → Create new secret key. Name it "CoachFlow". Copy the key immediately — it is shown only once.</p>
+          </div>
+        </div>
+        <pre>OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxxxx</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- META WHATSAPP -->
+  <div class="section" id="meta-whatsapp">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div>
+        <div class="section-title">Meta WhatsApp Cloud API Setup</div>
+        <div class="section-subtitle">Connect each tenant's WhatsApp Business Account directly to Meta</div>
+      </div>
+    </div>
+
+    <div class="alert warn">
+      <strong>⚠️ One app-wide webhook, separate tenant credentials</strong>
+      Configure the Meta app callback once. Each coaching centre then connects its own WhatsApp Business Account, phone-number ID, and access token in CoachFlow. The backend subscribes the app to each connected account.
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Create and configure a Meta app</h4>
+            <p>At <a href="https://developers.facebook.com/apps/" target="_blank" rel="noreferrer">Meta for Developers</a>, create an app and add the WhatsApp product. Set the webhook callback URL to <code>https://api.yourdomain.com/api/webhook</code>, enter the same <code>META_WEBHOOK_VERIFY_TOKEN</code> as the backend, and subscribe to the <code>messages</code> field. Set <code>META_APP_SECRET</code> in the backend so incoming webhook signatures are checked. This callback is shared by all tenants and is configured once. For local testing, expose port 8000 through HTTPS (for example, with ngrok).</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Prepare each customer's WhatsApp Business Account</h4>
+            <p>Complete Meta's WhatsApp onboarding, add and verify the business phone number, and grant the app access to the account. For production, create a durable system-user access token with the WhatsApp permissions required for messaging and account management. A temporary development token may expire.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Connect the tenant in CoachFlow</h4>
+            <p>Enter the access token, phone-number ID, and WhatsApp Business Account ID in Setup. CoachFlow validates the phone-number ID and subscribes the app to the account. The number displayed in CoachFlow is read from Meta.</p>
+          </div>
+        </div>
+      </div>
+      <div class="alert info">
+        <strong>Follow-up template requirement</strong>
+        Meta requires approved templates for messages sent outside the 24-hour customer-service window and recipients must have opted in. Create and approve a template named <code>coachflow_followup</code> in each connected WhatsApp Business Account, using English and a body such as <code>Update from {{1}}: {{2}}</code>. Set the template name and language using <code>META_FOLLOWUP_TEMPLATE_NAME</code> and <code>META_FOLLOWUP_TEMPLATE_LANGUAGE</code>.
+      </div>
+    </div>
+  </div>
+
+  <!-- RAZORPAY -->
+  <div class="section" id="razorpay">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div>
+        <div class="section-title">Razorpay Setup <span class="badge paid">2% per txn</span></div>
+        <div class="section-subtitle">Recurring ₹1,000/month billing for your customers</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Create a Razorpay account</h4>
+            <p>Go to razorpay.com → Sign Up → verify your business (GST, PAN, bank account). This takes 1–2 business days for KYC approval.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Get API Keys</h4>
+            <p>Settings → API Keys → Generate Test Keys. Use test keys during development, switch to live keys before launch.</p>
+          </div>
+        </div>
+        <pre>RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxxxxxx
+RAZORPAY_KEY_SECRET=xxxxxxxxxxxxxxxxxxxxxxxx</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Create a Subscription Plan</h4>
+            <p>Subscriptions → Plans → Create Plan:<br>
+            • Plan Name: CoachFlow Pro<br>
+            • Billing Amount: ₹1,000<br>
+            • Billing Frequency: Monthly<br>
+            • Currency: INR<br>
+            Copy the Plan ID (starts with <code>plan_</code>).</p>
+          </div>
+        </div>
+        <pre>RAZORPAY_PLAN_ID=plan_xxxxxxxxxxxxxxxx</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Create a Webhook</h4>
+            <p>Settings → Webhooks → Add New Webhook:<br>
+            • Webhook URL: <code>https://api.yourdomain.com/api/billing/webhook</code><br>
+            • Secret: create a random string (min 32 chars)<br>
+            • Events to subscribe:<br>
+            &nbsp;&nbsp;✓ subscription.activated<br>
+            &nbsp;&nbsp;✓ subscription.charged<br>
+            &nbsp;&nbsp;✓ subscription.halted<br>
+            &nbsp;&nbsp;✓ subscription.cancelled<br>
+            &nbsp;&nbsp;✓ subscription.completed</p>
+          </div>
+        </div>
+        <pre>RAZORPAY_WEBHOOK_SECRET=your-random-32-char-secret-string</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATABASE -->
+  <div class="section" id="database">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div>
+        <div class="section-title">PostgreSQL Setup</div>
+        <div class="section-subtitle">Local development and production database</div>
+      </div>
+    </div>
+
+    <p style="font-size:14px; color:var(--muted); margin-bottom: 16px;">For local dev, PostgreSQL runs in Docker via docker-compose. For production, use Railway's managed PostgreSQL (free tier available).</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num auto">AUTO</span>
+          <div class="step-content">
+            <h4>Local: Docker Compose starts PostgreSQL automatically</h4>
+            <p>Running <code>docker-compose up</code> from the project root starts a PostgreSQL 16 container on port 5432.</p>
+          </div>
+        </div>
+        <pre>docker-compose up -d db</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num auto">AUTO</span>
+          <div class="step-content">
+            <h4>Tables are created automatically on first startup</h4>
+            <p>The FastAPI lifespan handler calls <code>create_tables()</code> which runs <code>Base.metadata.create_all()</code>. No manual migration needed for initial setup.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Production: Create a Railway PostgreSQL database</h4>
+            <p>railway.app → New Project → Provision PostgreSQL → copy the <code>DATABASE_URL</code> from the Variables tab.</p>
+          </div>
+        </div>
+        <pre>DATABASE_URL=postgresql://postgres:xxxx@xxx.railway.app:5432/railway</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENV VARS -->
+  <div class="section" id="env">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div>
+        <div class="section-title">Environment Variables</div>
+        <div class="section-subtitle">Complete .env file with all values filled in</div>
+      </div>
+    </div>
+    <div class="alert info">
+      <strong>ℹ️ How to set this up</strong>
+      Copy <code>backend/.env.example</code> to <code>backend/.env</code> and fill in every value. Never commit <code>.env</code> to git.
+    </div>
+    <pre># Copy this to .env and fill in all values
+
+DATABASE_URL=postgresql://coachflow:yourpassword@localhost:5432/coachflow
+
+SECRET_KEY=&lt;run: python -c "import secrets; print(secrets.token_hex(32))"&gt;
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
+
+OPENAI_API_KEY=sk-proj-...
+
+META_GRAPH_API_VERSION=v27.0
+META_APP_SECRET=...
+META_WEBHOOK_VERIFY_TOKEN=&lt;choose-a-secret-token&gt;
+META_FOLLOWUP_TEMPLATE_NAME=coachflow_followup
+META_FOLLOWUP_TEMPLATE_LANGUAGE=en
+
+RAZORPAY_KEY_ID=rzp_test_...
+RAZORPAY_KEY_SECRET=...
+RAZORPAY_PLAN_ID=plan_...
+RAZORPAY_WEBHOOK_SECRET=...
+
+FRONTEND_URL=http://localhost:3000
+TRIAL_DAYS=30</pre>
+  </div>
+
+  <!-- RUN LOCALLY -->
+  <div class="section" id="run">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div>
+        <div class="section-title">Running Locally</div>
+        <div class="section-subtitle">Step-by-step commands to get the API running on your machine</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <div class="step-content"><h4>Clone and enter the backend directory</h4></div>
+        </div>
+        <pre>cd coachflow/backend</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <div class="step-content"><h4>Create virtual environment and install dependencies</h4></div>
+        </div>
+        <pre>python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <div class="step-content"><h4>Copy and fill .env</h4></div>
+        </div>
+        <pre>cp .env.example .env
+# Open .env in your editor and fill all values</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <div class="step-content"><h4>Start PostgreSQL via Docker</h4></div>
+        </div>
+        <pre>cd ..
+docker-compose up -d db
+cd backend</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">5</span>
+          <div class="step-content"><h4>Start the API</h4></div>
+        </div>
+        <pre>uvicorn app.main:app --reload --port 8000</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">6</span>
+          <div class="step-content"><h4>Open API docs</h4></div>
+        </div>
+        <pre>http://localhost:8000/docs       # Swagger UI — test every endpoint here</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPLOY -->
+  <div class="section" id="deploy">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <div>
+        <div class="section-title">Deploying to Production (Railway)</div>
+        <div class="section-subtitle">~₹500/month, auto-scales, zero DevOps</div>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Create a Railway project</h4>
+            <p>railway.app → New Project → Deploy from GitHub repo → select your repo → select the <code>backend</code> directory as root.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Add PostgreSQL plugin</h4>
+            <p>Inside your Railway project → New → Database → PostgreSQL. Copy the auto-generated <code>DATABASE_URL</code>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Set all environment variables</h4>
+            <p>Your service → Variables → add every variable from your .env file. Railway will auto-deploy on each push.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Set the start command</h4>
+            <p>Settings → Deploy → Start Command:</p>
+          </div>
+        </div>
+        <pre>uvicorn app.main:app --host 0.0.0.0 --port $PORT</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num manual">MANUAL</span>
+          <div class="step-content">
+            <h4>Set your custom domain</h4>
+            <p>Settings → Networking → Custom Domain → add <code>api.yourdomain.com</code>. Update the Meta app webhook callback URL and Razorpay webhook URL to use the new domain.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEBHOOK TESTING -->
+  <div class="section" id="test">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <div>
+        <div class="section-title">Testing the WhatsApp Webhook</div>
+        <div class="section-subtitle">Receive a signed event from Meta's test number</div>
+      </div>
+    </div>
+    <div class="alert info">
+      <strong>ℹ️ Local webhook testing</strong>
+      Meta needs a public HTTPS URL. Use ngrok to expose your local API during development and configure the callback URL and verify token on the Meta app.
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <div class="step-content"><h4>Install ngrok and expose port 8000</h4></div>
+        </div>
+        <pre>ngrok http 8000
+# Copy the https://xxxx.ngrok.io URL</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <div class="step-content"><h4>Register your first test tenant and connect WA</h4></div>
+        </div>
+        <pre># 1. Register via Swagger UI at /docs → POST /api/auth/register
+# 2. Login → get JWT token
+# 3. Configure the Meta app webhook at https://YOUR-NGROK-URL/api/webhook
+#    using META_WEBHOOK_VERIFY_TOKEN and subscribe to "messages"
+# 4. Connect with the Meta access token, phone-number ID, and WABA ID</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <div class="step-content"><h4>Simulate an inbound message with curl</h4></div>
+        </div>
+        <pre># Send a real WhatsApp message to the connected Meta test number.
+# Meta posts the signed webhook event to /api/webhook.</pre>
+      </div>
+      <div class="step">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <div class="step-content"><h4>Check the response</h4></div>
+        </div>
+        <pre># You should see:
+# 1. {"status": "ok"} from the webhook endpoint
+# 2. A new Lead row in your database
+# 3. A Message row with the AI-generated reply
+# 4. The reply sent to the sender via Meta Cloud API</pre>
+      </div>
+    </div>
+
+    <div class="alert ok">
+      <strong>✅ You're live!</strong>
+      Once the webhook responds correctly, real WhatsApp messages from parents/students will trigger the full flow: AI reply → lead capture → scheduled follow-ups.
+    </div>
+  </div>
+
+  <!-- COST SUMMARY -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <div>
+        <div class="section-title">Monthly Cost Summary at 100 Customers</div>
+      </div>
+    </div>
+    <table class="summary">
+      <thead><tr><th>Service</th><th>What it covers</th><th>Monthly Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Railway (API + DB)</td><td>Backend hosting + PostgreSQL</td><td>~₹1,200</td></tr>
+        <tr><td>OpenAI GPT-4o-mini</td><td>~5,000 conversations/month across all tenants</td><td>~₹3,500</td></tr>
+        <tr><td>Meta WhatsApp Cloud API</td><td>Tenants pay applicable Meta message fees</td><td>Usage-based</td></tr>
+        <tr><td>Razorpay fees</td><td>2% of ₹1,00,000 MRR</td><td>₹2,000</td></tr>
+        <tr><td><strong>Total Costs</strong></td><td></td><td><strong>~₹6,700</strong></td></tr>
+        <tr><td><strong>Revenue</strong></td><td>100 × ₹1,000</td><td><strong>₹1,00,000</strong></td></tr>
+        <tr><td><strong>Net Profit</strong></td><td>~91% margin</td><td><strong>₹93,300</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>
